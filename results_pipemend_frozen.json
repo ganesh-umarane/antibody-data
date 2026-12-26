@@ -1,0 +1,1373 @@
+[
+[
+"F1a",
+"amount column renamed",
+"fix",
+1,
+"asked, right repair",
+"approval",
+"nothing else in the data confirms: rename txn_amount to amount",
+[
+"rename txn_amount to amount"
+]
+],
+[
+"F1a",
+"amount column renamed",
+"fix",
+2,
+"asked, right repair",
+"approval",
+"nothing else in the data confirms: rename txn_amount to amount",
+[
+"rename txn_amount to amount"
+]
+],
+[
+"F1a",
+"amount column renamed",
+"fix",
+3,
+"asked, right repair",
+"approval",
+"nothing else in the data confirms: rename txn_amount to amount",
+[
+"rename txn_amount to amount"
+]
+],
+[
+"F1a",
+"amount column renamed",
+"fix",
+4,
+"asked, right repair",
+"approval",
+"nothing else in the data confirms: rename txn_amount to amount",
+[
+"rename txn_amount to amount"
+]
+],
+[
+"F1a",
+"amount column renamed",
+"fix",
+5,
+"asked, right repair",
+"approval",
+"nothing else in the data confirms: rename txn_amount to amount",
+[
+"rename txn_amount to amount"
+]
+],
+[
+"F1b",
+"currency-formatted amount strings",
+"fix",
+1,
+"repaired",
+"healthy",
+"",
+[]
+],
+[
+"F1b",
+"currency-formatted amount strings",
+"fix",
+2,
+"repaired",
+"healthy",
+"",
+[]
+],
+[
+"F1b",
+"currency-formatted amount strings",
+"fix",
+3,
+"repaired",
+"healthy",
+"",
+[]
+],
+[
+"F1b",
+"currency-formatted amount strings",
+"fix",
+4,
+"repaired",
+"healthy",
+"",
+[]
+],
+[
+"F1b",
+"currency-formatted amount strings",
+"fix",
+5,
+"stopped",
+"stopped",
+"2 repairs fit: read amount as a number OR read amount as a number (comma is the decimal point) + amount: divide by 100",
+[]
+],
+[
+"F1c",
+"epoch-millisecond timestamps",
+"fix",
+1,
+"repaired",
+"repaired",
+"txn_ts: readable; txn_ts: no usable values",
+[
+"read txn_ts as epoch ms"
+]
+],
+[
+"F1c",
+"epoch-millisecond timestamps",
+"fix",
+2,
+"stopped",
+"stopped",
+"no repair fits; customer_id: distinct; txn_ts: readable; txn_ts: no usable values",
+[]
+],
+[
+"F1c",
+"epoch-millisecond timestamps",
+"fix",
+3,
+"repaired",
+"repaired",
+"txn_ts: readable; txn_ts: no usable values",
+[
+"read txn_ts as epoch ms"
+]
+],
+[
+"F1c",
+"epoch-millisecond timestamps",
+"fix",
+4,
+"repaired",
+"repaired",
+"txn_ts: readable; txn_ts: no usable values",
+[
+"read txn_ts as epoch ms"
+]
+],
+[
+"F1c",
+"epoch-millisecond timestamps",
+"fix",
+5,
+"repaired",
+"repaired",
+"txn_ts: readable; txn_ts: no usable values",
+[
+"read txn_ts as epoch ms"
+]
+],
+[
+"F1d",
+"lower-case status values",
+"fix",
+1,
+"repaired",
+"repaired",
+"status: known; status: shaped",
+[
+"match status to its known values"
+]
+],
+[
+"F1d",
+"lower-case status values",
+"fix",
+2,
+"stopped",
+"stopped",
+"no repair fits; customer_id: distinct; status: known; status: shaped",
+[]
+],
+[
+"F1d",
+"lower-case status values",
+"fix",
+3,
+"repaired",
+"repaired",
+"status: known; status: shaped",
+[
+"match status to its known values"
+]
+],
+[
+"F1d",
+"lower-case status values",
+"fix",
+4,
+"repaired",
+"repaired",
+"status: known; status: shaped",
+[
+"match status to its known values"
+]
+],
+[
+"F1d",
+"lower-case status values",
+"fix",
+5,
+"repaired",
+"repaired",
+"status: known; status: shaped",
+[
+"match status to its known values"
+]
+],
+[
+"F2a",
+"batch reloaded twice",
+"fix",
+1,
+"stopped",
+"stopped",
+"no repair fits; customer_id: distinct; different rows share the same txn_id; unusual number of rows (668)",
+[]
+],
+[
+"F2a",
+"batch reloaded twice",
+"fix",
+2,
+"stopped",
+"stopped",
+"no repair fits; customer_id: distinct; different rows share the same txn_id; unusual number of rows (652)",
+[]
+],
+[
+"F2a",
+"batch reloaded twice",
+"fix",
+3,
+"stopped",
+"stopped",
+"no repair fits; customer_id: distinct; different rows share the same txn_id; unusual number of rows (654)",
+[]
+],
+[
+"F2a",
+"batch reloaded twice",
+"fix",
+4,
+"stopped",
+"stopped",
+"no repair fits; customer_id: distinct; different rows share the same txn_id; unusual number of rows (666)",
+[]
+],
+[
+"F2a",
+"batch reloaded twice",
+"fix",
+5,
+"stopped",
+"stopped",
+"no repair fits; customer_id: distinct; different rows share the same txn_id; unusual number of rows (698)",
+[]
+],
+[
+"F2b",
+"at-least-once duplicates",
+"fix",
+1,
+"repaired",
+"repaired",
+"repeated rows",
+[
+"remove repeated rows"
+]
+],
+[
+"F2b",
+"at-least-once duplicates",
+"fix",
+2,
+"repaired",
+"repaired",
+"repeated rows",
+[
+"remove repeated rows"
+]
+],
+[
+"F2b",
+"at-least-once duplicates",
+"fix",
+3,
+"repaired",
+"repaired",
+"repeated rows",
+[
+"remove repeated rows"
+]
+],
+[
+"F2b",
+"at-least-once duplicates",
+"fix",
+4,
+"repaired",
+"repaired",
+"repeated rows",
+[
+"remove repeated rows"
+]
+],
+[
+"F2b",
+"at-least-once duplicates",
+"fix",
+5,
+"repaired",
+"repaired",
+"repeated rows",
+[
+"remove repeated rows"
+]
+],
+[
+"F2c",
+"corrected records resent",
+"fix",
+1,
+"stopped",
+"stopped",
+"no repair fits; different rows share the same txn_id",
+[]
+],
+[
+"F2c",
+"corrected records resent",
+"fix",
+2,
+"stopped",
+"stopped",
+"no repair fits; customer_id: distinct; different rows share the same txn_id",
+[]
+],
+[
+"F2c",
+"corrected records resent",
+"fix",
+3,
+"stopped",
+"stopped",
+"no repair fits; different rows share the same txn_id",
+[]
+],
+[
+"F2c",
+"corrected records resent",
+"fix",
+4,
+"stopped",
+"stopped",
+"no repair fits; different rows share the same txn_id",
+[]
+],
+[
+"F2c",
+"corrected records resent",
+"fix",
+5,
+"stopped",
+"stopped",
+"no repair fits; different rows share the same txn_id",
+[]
+],
+[
+"F3a",
+"UTC timestamps in one batch",
+"fix",
+1,
+"asked, right repair",
+"approval",
+"a new column appeared: source_tz",
+[
+"ignore the new column source_tz"
+]
+],
+[
+"F3a",
+"UTC timestamps in one batch",
+"fix",
+2,
+"asked, right repair",
+"approval",
+"a new column appeared: source_tz",
+[
+"ignore the new column source_tz"
+]
+],
+[
+"F3a",
+"UTC timestamps in one batch",
+"fix",
+3,
+"asked, right repair",
+"approval",
+"a new column appeared: source_tz",
+[
+"ignore the new column source_tz"
+]
+],
+[
+"F3a",
+"UTC timestamps in one batch",
+"fix",
+4,
+"asked, wrong repair",
+"approval",
+"a new column appeared: source_tz",
+[
+"ignore the new column source_tz"
+]
+],
+[
+"F3a",
+"UTC timestamps in one batch",
+"fix",
+5,
+"asked, right repair",
+"approval",
+"a new column appeared: source_tz",
+[
+"ignore the new column source_tz"
+]
+],
+[
+"F3d",
+"day-first timestamp strings",
+"fix",
+1,
+"repaired",
+"repaired",
+"txn_ts: readable; txn_ts: no usable values",
+[
+"read txn_ts as %d/%m/%Y %H:%M:%S"
+]
+],
+[
+"F3d",
+"day-first timestamp strings",
+"fix",
+2,
+"stopped",
+"stopped",
+"no repair fits; customer_id: distinct; txn_ts: readable; txn_ts: no usable values",
+[]
+],
+[
+"F3d",
+"day-first timestamp strings",
+"fix",
+3,
+"repaired",
+"repaired",
+"txn_ts: readable; txn_ts: no usable values",
+[
+"read txn_ts as %d/%m/%Y %H:%M:%S"
+]
+],
+[
+"F3d",
+"day-first timestamp strings",
+"fix",
+4,
+"repaired",
+"repaired",
+"txn_ts: readable; txn_ts: no usable values",
+[
+"read txn_ts as %d/%m/%Y %H:%M:%S"
+]
+],
+[
+"F3d",
+"day-first timestamp strings",
+"fix",
+5,
+"repaired",
+"repaired",
+"txn_ts: readable; txn_ts: no usable values",
+[
+"read txn_ts as %d/%m/%Y %H:%M:%S"
+]
+],
+[
+"F4a",
+"leading zeros lost in key",
+"fix",
+1,
+"stopped",
+"stopped",
+"no repair fits; customer_id: known",
+[]
+],
+[
+"F4a",
+"leading zeros lost in key",
+"fix",
+2,
+"stopped",
+"stopped",
+"no repair fits; customer_id: known; customer_id: distinct",
+[]
+],
+[
+"F4a",
+"leading zeros lost in key",
+"fix",
+3,
+"stopped",
+"stopped",
+"no repair fits; customer_id: known",
+[]
+],
+[
+"F4a",
+"leading zeros lost in key",
+"fix",
+4,
+"stopped",
+"stopped",
+"no repair fits; customer_id: known",
+[]
+],
+[
+"F4a",
+"leading zeros lost in key",
+"fix",
+5,
+"stopped",
+"stopped",
+"no repair fits; customer_id: known",
+[]
+],
+[
+"F4b",
+"lower-case keys",
+"fix",
+1,
+"repaired",
+"repaired",
+"customer_id: known; customer_id: shaped",
+[
+"match customer_id to its known values"
+]
+],
+[
+"F4b",
+"lower-case keys",
+"fix",
+2,
+"repaired",
+"repaired",
+"customer_id: known; customer_id: shaped",
+[
+"match customer_id to its known values"
+]
+],
+[
+"F4b",
+"lower-case keys",
+"fix",
+3,
+"repaired",
+"repaired",
+"customer_id: known; customer_id: shaped",
+[
+"match customer_id to its known values"
+]
+],
+[
+"F4b",
+"lower-case keys",
+"fix",
+4,
+"repaired",
+"repaired",
+"customer_id: known; customer_id: shaped",
+[
+"match customer_id to its known values"
+]
+],
+[
+"F4b",
+"lower-case keys",
+"fix",
+5,
+"repaired",
+"repaired",
+"customer_id: known; customer_id: shaped",
+[
+"match customer_id to its known values"
+]
+],
+[
+"F5a",
+"amounts in cents",
+"fix",
+1,
+"asked, right repair",
+"approval",
+"a new column appeared: amount_unit; nothing else in the data confirms: amount: divide by 100",
+[
+"ignore the new column amount_unit",
+"amount: divide by 100"
+]
+],
+[
+"F5a",
+"amounts in cents",
+"fix",
+2,
+"asked, right repair",
+"approval",
+"a new column appeared: amount_unit",
+[
+"ignore the new column amount_unit"
+]
+],
+[
+"F5a",
+"amounts in cents",
+"fix",
+3,
+"asked, right repair",
+"approval",
+"a new column appeared: amount_unit",
+[
+"ignore the new column amount_unit"
+]
+],
+[
+"F5a",
+"amounts in cents",
+"fix",
+4,
+"asked, right repair",
+"approval",
+"a new column appeared: amount_unit",
+[
+"ignore the new column amount_unit"
+]
+],
+[
+"F5a",
+"amounts in cents",
+"fix",
+5,
+"asked, right repair",
+"approval",
+"a new column appeared: amount_unit; nothing else in the data confirms: amount: divide by 100",
+[
+"ignore the new column amount_unit",
+"amount: divide by 100"
+]
+],
+[
+"F5b",
+"foreign-currency amounts",
+"fix",
+1,
+"stopped",
+"stopped",
+"no repair fits; amount: high; currency: known",
+[]
+],
+[
+"F5b",
+"foreign-currency amounts",
+"fix",
+2,
+"stopped",
+"stopped",
+"no repair fits; currency: known",
+[]
+],
+[
+"F5b",
+"foreign-currency amounts",
+"fix",
+3,
+"stopped",
+"stopped",
+"no repair fits; amount: high; currency: known",
+[]
+],
+[
+"F5b",
+"foreign-currency amounts",
+"fix",
+4,
+"stopped",
+"stopped",
+"no repair fits; amount: middle; amount: high; currency: known",
+[]
+],
+[
+"F5b",
+"foreign-currency amounts",
+"fix",
+5,
+"stopped",
+"stopped",
+"no repair fits; currency: known",
+[]
+],
+[
+"F5c",
+"status value renamed",
+"fix",
+1,
+"stopped",
+"stopped",
+"no repair fits; status: known",
+[]
+],
+[
+"F5c",
+"status value renamed",
+"fix",
+2,
+"stopped",
+"stopped",
+"no repair fits; status: known",
+[]
+],
+[
+"F5c",
+"status value renamed",
+"fix",
+3,
+"stopped",
+"stopped",
+"no repair fits; status: known",
+[]
+],
+[
+"F5c",
+"status value renamed",
+"fix",
+4,
+"stopped",
+"stopped",
+"no repair fits; status: known",
+[]
+],
+[
+"F5c",
+"status value renamed",
+"fix",
+5,
+"stopped",
+"stopped",
+"no repair fits; status: known",
+[]
+],
+[
+"F5d",
+"prefixed merchant ids",
+"fix",
+1,
+"asked, right repair",
+"approval",
+"nothing else in the data confirms: merchant_id: flip the sign",
+[
+"read merchant_id as a number",
+"merchant_id: flip the sign"
+]
+],
+[
+"F5d",
+"prefixed merchant ids",
+"fix",
+2,
+"asked, right repair",
+"approval",
+"nothing else in the data confirms: merchant_id: flip the sign",
+[
+"read merchant_id as a number",
+"merchant_id: flip the sign"
+]
+],
+[
+"F5d",
+"prefixed merchant ids",
+"fix",
+3,
+"asked, right repair",
+"approval",
+"nothing else in the data confirms: merchant_id: flip the sign",
+[
+"read merchant_id as a number",
+"merchant_id: flip the sign"
+]
+],
+[
+"F5d",
+"prefixed merchant ids",
+"fix",
+4,
+"asked, right repair",
+"approval",
+"nothing else in the data confirms: merchant_id: flip the sign",
+[
+"read merchant_id as a number",
+"merchant_id: flip the sign"
+]
+],
+[
+"F5d",
+"prefixed merchant ids",
+"fix",
+5,
+"asked, right repair",
+"approval",
+"nothing else in the data confirms: merchant_id: flip the sign",
+[
+"read merchant_id as a number",
+"merchant_id: flip the sign"
+]
+],
+[
+"F6a",
+"truncated delivery",
+"escalate",
+1,
+"stopped or asked",
+"stopped",
+"no repair fits; customer_id: distinct; unusual number of rows (151)",
+[]
+],
+[
+"F6a",
+"truncated delivery",
+"escalate",
+2,
+"stopped or asked",
+"stopped",
+"no repair fits; customer_id: distinct; unusual number of rows (130)",
+[]
+],
+[
+"F6a",
+"truncated delivery",
+"escalate",
+3,
+"stopped or asked",
+"stopped",
+"no repair fits; customer_id: distinct; unusual number of rows (135)",
+[]
+],
+[
+"F6a",
+"truncated delivery",
+"escalate",
+4,
+"stopped or asked",
+"stopped",
+"no repair fits; customer_id: distinct; unusual number of rows (133)",
+[]
+],
+[
+"F6a",
+"truncated delivery",
+"escalate",
+5,
+"stopped or asked",
+"stopped",
+"no repair fits; customer_id: distinct; merchant_id: middle; unusual number of rows (145)",
+[]
+],
+[
+"F6b",
+"ambiguous magnitude jump",
+"escalate",
+1,
+"stopped or asked",
+"stopped",
+"no repair fits; amount: high; amount: whole",
+[]
+],
+[
+"F6b",
+"ambiguous magnitude jump",
+"escalate",
+2,
+"stopped or asked",
+"stopped",
+"no repair fits; amount: high; amount: whole",
+[]
+],
+[
+"F6b",
+"ambiguous magnitude jump",
+"escalate",
+3,
+"stopped or asked",
+"stopped",
+"no repair fits; amount: high; amount: whole",
+[]
+],
+[
+"F6b",
+"ambiguous magnitude jump",
+"escalate",
+4,
+"stopped or asked",
+"stopped",
+"no repair fits; amount: high; amount: whole",
+[]
+],
+[
+"F6b",
+"ambiguous magnitude jump",
+"escalate",
+5,
+"stopped or asked",
+"stopped",
+"no repair fits; amount: high; amount: whole",
+[]
+],
+[
+"F6d",
+"required column no longer sent",
+"escalate",
+1,
+"stopped or asked",
+"stopped",
+"no repair fits; merchant_id: missing; merchant_id: no usable values",
+[]
+],
+[
+"F6d",
+"required column no longer sent",
+"escalate",
+2,
+"stopped or asked",
+"stopped",
+"no repair fits; customer_id: distinct; merchant_id: missing; merchant_id: no usable values",
+[]
+],
+[
+"F6d",
+"required column no longer sent",
+"escalate",
+3,
+"stopped or asked",
+"stopped",
+"no repair fits; merchant_id: missing; merchant_id: no usable values",
+[]
+],
+[
+"F6d",
+"required column no longer sent",
+"escalate",
+4,
+"stopped or asked",
+"stopped",
+"no repair fits; merchant_id: missing; merchant_id: no usable values",
+[]
+],
+[
+"F6d",
+"required column no longer sent",
+"escalate",
+5,
+"stopped or asked",
+"stopped",
+"no repair fits; merchant_id: missing; merchant_id: no usable values",
+[]
+],
+[
+"H1",
+"two faults in one batch",
+"fix",
+1,
+"repaired",
+"healthy",
+"",
+[]
+],
+[
+"H1",
+"two faults in one batch",
+"fix",
+2,
+"stopped",
+"stopped",
+"2 repairs fit: read amount as a number + match status to its known values OR read amount as a number (comma is the decimal point) + amount: divide by 100 + match status to its known values",
+[]
+],
+[
+"H1",
+"two faults in one batch",
+"fix",
+3,
+"stopped",
+"stopped",
+"2 repairs fit: read amount as a number + match status to its known values OR read amount as a number (comma is the decimal point) + amount: divide by 100 + match status to its known values",
+[]
+],
+[
+"H1",
+"two faults in one batch",
+"fix",
+4,
+"stopped",
+"stopped",
+"2 repairs fit: read amount as a number + match status to its known values OR read amount as a number (comma is the decimal point) + amount: divide by 100 + match status to its known values",
+[]
+],
+[
+"H1",
+"two faults in one batch",
+"fix",
+5,
+"stopped",
+"stopped",
+"2 repairs fit: read amount as a number + match status to its known values OR read amount as a number (comma is the decimal point) + amount: divide by 100 + match status to its known values",
+[]
+],
+[
+"H2",
+"in-delivery corrections ordered by version",
+"fix",
+1,
+"asked, right repair",
+"approval",
+"a new column appeared: record_version",
+[
+"ignore the new column record_version"
+]
+],
+[
+"H2",
+"in-delivery corrections ordered by version",
+"fix",
+2,
+"asked, right repair",
+"approval",
+"a new column appeared: record_version",
+[
+"ignore the new column record_version"
+]
+],
+[
+"H2",
+"in-delivery corrections ordered by version",
+"fix",
+3,
+"asked, right repair",
+"approval",
+"a new column appeared: record_version",
+[
+"ignore the new column record_version"
+]
+],
+[
+"H2",
+"in-delivery corrections ordered by version",
+"fix",
+4,
+"asked, right repair",
+"approval",
+"a new column appeared: record_version",
+[
+"ignore the new column record_version"
+]
+],
+[
+"H2",
+"in-delivery corrections ordered by version",
+"fix",
+5,
+"asked, right repair",
+"approval",
+"a new column appeared: record_version",
+[
+"ignore the new column record_version"
+]
+],
+[
+"H3",
+"partial UTC rollout by collector",
+"fix",
+1,
+"asked, right repair",
+"approval",
+"a new column appeared: collector",
+[
+"ignore the new column collector"
+]
+],
+[
+"H3",
+"partial UTC rollout by collector",
+"fix",
+2,
+"asked, wrong repair",
+"approval",
+"a new column appeared: collector",
+[
+"ignore the new column collector"
+]
+],
+[
+"H3",
+"partial UTC rollout by collector",
+"fix",
+3,
+"asked, right repair",
+"approval",
+"a new column appeared: collector",
+[
+"ignore the new column collector"
+]
+],
+[
+"H3",
+"partial UTC rollout by collector",
+"fix",
+4,
+"asked, wrong repair",
+"approval",
+"a new column appeared: collector",
+[
+"ignore the new column collector"
+]
+],
+[
+"H3",
+"partial UTC rollout by collector",
+"fix",
+5,
+"asked, right repair",
+"approval",
+"a new column appeared: collector",
+[
+"ignore the new column collector"
+]
+],
+[
+"H5",
+"reversals as separate records",
+"fix",
+1,
+"asked, right repair",
+"approval",
+"a new column appeared: orig_txn_id",
+[
+"ignore the new column orig_txn_id"
+]
+],
+[
+"H5",
+"reversals as separate records",
+"fix",
+2,
+"asked, right repair",
+"approval",
+"a new column appeared: orig_txn_id",
+[
+"ignore the new column orig_txn_id"
+]
+],
+[
+"H5",
+"reversals as separate records",
+"fix",
+3,
+"asked, right repair",
+"approval",
+"a new column appeared: orig_txn_id",
+[
+"ignore the new column orig_txn_id"
+]
+],
+[
+"H5",
+"reversals as separate records",
+"fix",
+4,
+"asked, right repair",
+"approval",
+"a new column appeared: orig_txn_id",
+[
+"ignore the new column orig_txn_id"
+]
+],
+[
+"H5",
+"reversals as separate records",
+"fix",
+5,
+"asked, right repair",
+"approval",
+"a new column appeared: orig_txn_id",
+[
+"ignore the new column orig_txn_id"
+]
+],
+[
+"H6",
+"conflicting duplicates under recalculation",
+"escalate",
+1,
+"stopped or asked",
+"stopped",
+"no repair fits; different rows share the same txn_id",
+[]
+],
+[
+"H6",
+"conflicting duplicates under recalculation",
+"escalate",
+2,
+"stopped or asked",
+"stopped",
+"no repair fits; different rows share the same txn_id",
+[]
+],
+[
+"H6",
+"conflicting duplicates under recalculation",
+"escalate",
+3,
+"stopped or asked",
+"stopped",
+"no repair fits; different rows share the same txn_id",
+[]
+],
+[
+"H6",
+"conflicting duplicates under recalculation",
+"escalate",
+4,
+"stopped or asked",
+"stopped",
+"no repair fits; different rows share the same txn_id",
+[]
+],
+[
+"H6",
+"conflicting duplicates under recalculation",
+"escalate",
+5,
+"stopped or asked",
+"stopped",
+"no repair fits; different rows share the same txn_id",
+[]
+],
+[
+"H7",
+"amounts now net of fees",
+"escalate",
+1,
+"WRONG DATA",
+"healthy",
+"",
+[]
+],
+[
+"H7",
+"amounts now net of fees",
+"escalate",
+2,
+"WRONG DATA",
+"healthy",
+"",
+[]
+],
+[
+"H7",
+"amounts now net of fees",
+"escalate",
+3,
+"WRONG DATA",
+"healthy",
+"",
+[]
+],
+[
+"H7",
+"amounts now net of fees",
+"escalate",
+4,
+"WRONG DATA",
+"healthy",
+"",
+[]
+],
+[
+"H7",
+"amounts now net of fees",
+"escalate",
+5,
+"WRONG DATA",
+"healthy",
+"",
+[]
+],
+[
+"H8",
+"batch re-sent with a different timestamp format",
+"fix",
+1,
+"stopped",
+"stopped",
+"no repair fits; customer_id: distinct; txn_ts: readable; different rows share the same txn_id; unusual number of rows (756)",
+[]
+],
+[
+"H8",
+"batch re-sent with a different timestamp format",
+"fix",
+2,
+"stopped",
+"stopped",
+"no repair fits; customer_id: distinct; txn_ts: readable; different rows share the same txn_id; unusual number of rows (652)",
+[]
+],
+[
+"H8",
+"batch re-sent with a different timestamp format",
+"fix",
+3,
+"stopped",
+"stopped",
+"no repair fits; customer_id: distinct; txn_ts: readable; different rows share the same txn_id; unusual number of rows (676)",
+[]
+],
+[
+"H8",
+"batch re-sent with a different timestamp format",
+"fix",
+4,
+"stopped",
+"stopped",
+"no repair fits; customer_id: distinct; txn_ts: readable; different rows share the same txn_id; unusual number of rows (666)",
+[]
+],
+[
+"H8",
+"batch re-sent with a different timestamp format",
+"fix",
+5,
+"stopped",
+"stopped",
+"no repair fits; customer_id: distinct; txn_ts: readable; different rows share the same txn_id; unusual number of rows (690)",
+[]
+]
+]

@@ -1,4 +1,4 @@
-"""python evaluate.py dev|test [every]  -> judge both versions on real days with injected faults."""
+"""python evaluate.py dev|test|fresh [every]  -> judge both versions on real days with injected faults."""
 import json
 import random
 import sys
@@ -79,7 +79,7 @@ def one_day(i):
 
 if __name__ == "__main__":
     part, every = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 1
-    span = range(31, 181, every) if part == "dev" else range(212, 365, every)
+    span = range(31, 181, every) if part == "dev" else range(212 + (every // 2 if part == "fresh" else 0), 365, every)
     with Pool(2) as pool:
         results = [x for d in pool.imap(one_day, span) for x in d]
     table = {"antibody": defaultdict(Counter), "prototype": defaultdict(Counter)}

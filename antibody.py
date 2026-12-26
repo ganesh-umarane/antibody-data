@@ -70,7 +70,8 @@ def read_time(v, fmt):
         if fmt.startswith("epoch"):
             if not re.fullmatch(r"\d{9,13}", v):
                 return None
-            return int(v) / (1000 if fmt.endswith("ms") else 1)
+            t = int(v) / (1000 if fmt.endswith("ms") else 1)
+            return t if t < 4_102_444_800 else None      # later than the year 2100 is not a date
         return datetime.strptime(v, fmt).replace(tzinfo=timezone.utc).timestamp()
     except ValueError:
         return None
@@ -177,7 +178,7 @@ def learn_column(cols):
                 history[k].append(v)
             seen.update(v for v in c if v is not None)
             shapes.update(shape(v) for v in c if v is not None)
-        p["limits"] = {k: limits(v, 0.02, k) for k, v in history.items()}
+        p["limits"] = {k: limits(v, 0.1 if k == "distinct" and min(v) < 0.95 else 0.02, k) for k, v in history.items()}
         return p
     last = None
     for c in cols:
@@ -323,8 +324,12 @@ def learn(batches):
 # ------------------------------------------------------------------ repairs
 def clean_number(v, comma):
     neg = v.strip().startswith("(") and v.strip().endswith(")")
-    s = re.sub(r"[^\d.,\-eE]", "", re.sub(r"[A-DF-Za-df-z]+\.?", "", v)).strip("eE.,")
-    s = s.replace(".", "").replace(",", ".") if comma == "decimal" else s.replace(",", "")
+    s = re.sub(r"[^\d.,\-]", "", re.sub(r"[A-Za-z]+[-.]?", "", v)).strip(".,")
+    if comma == "decimal":     # 1.234,50 is possible; 1,234.50 and 45.30 are not
+        if not re.fullmatch(r"-?\d{1,3}(\.\d{3})*,\d+|-?\d+,\d+|-?\d{1,3}(\.\d{3})+|-?\d+", s):
+            return v
+        s = s.replace(".", "").replace(",", ".")
+    s = re.sub(r"^(-?)0+(?=\d)", r"\1", s.replace(",", ""))
     return ("-" if neg else "") + s if NUMBER.match(s) else v
 
 
@@ -733,6 +738,7 @@ def practice_faults(cols, contract):
                         "minutes to hours", "flip the sign"):
                 table = {"minutes to hours": (1 / 60, 0)}.get(how) or SCALES[how]
                 yield how, c, "scale", {**cols, c: each(cols[c], lambda v: f"{float(v) * table[0]:.6f}".rstrip("0").rstrip(".") if NUMBER.match(v) else v)}
+            yield "quietly 3% lower", c, "none", {**cols, c: each(cols[c], lambda v: f"{float(v) * 0.97:.{p['decimals']}f}" if NUMBER.match(v) else v)}
             yield "sent as text with commas and a unit", c, "number", {**cols, c: each(cols[c], lambda v: f"{float(v):,} u" if NUMBER.match(v) else v)}
         elif p["kind"] == "time":
             for f in ("%d/%m/%Y", "%m/%d/%Y", "epoch s"):

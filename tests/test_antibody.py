@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
-from antibody import Antibody, digest, learn, vaccinate, verify  # noqa: E402
+from antibody import Antibody, clean_number, digest, learn, vaccinate, verify  # noqa: E402
 from faults import change, dmy, rename, repeat, swap  # noqa: E402
 
 
@@ -88,6 +88,21 @@ class TestAntibody(unittest.TestCase):
         drill = [{"repair": "time", "column": "day", "outcome": "wrong", "fault": "x"}]
         r = Antibody(self.contract, drill).heal(change(self.clean, "day", dmy))
         self.assertEqual(r["status"], "approval")
+
+    def test_reading_numbers(self):
+        for text, comma, want in [("$1,234.50", "thousands", "1234.50"), ("$1,234.50", "decimal", "$1,234.50"),
+                                  ("1.234,50 EUR", "decimal", "1234.50"), ("M-0123", "thousands", "123"),
+                                  ("(45.10)", "thousands", "-45.10"), ("-7 km", "thousands", "-7")]:
+            self.assertEqual(clean_number(text, comma), want)
+
+    def test_impossible_dates_do_not_crash(self):
+        bad = change(self.clean, "day", lambda v: "1768550400000")
+        self.assertIn(self.heal(bad)["status"], ("stopped", "approval"))
+
+    def test_drill_finds_blind_spots(self):
+        missed = {(d["column"], d["fault"]) for d in vaccinate(self.contract, self.clean) if d["outcome"] == "missed"}
+        self.assertIn(("weight", "quietly 3% lower"), missed)       # nothing else in the feed checks weight
+        self.assertNotIn(("total", "quietly 3% lower"), missed)     # quantity x price = total catches this
 
     def test_drill_runs(self):
         out = vaccinate(self.contract, self.clean)
