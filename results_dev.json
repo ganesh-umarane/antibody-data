@@ -1,0 +1,902 @@
+{
+"days": 3,
+"table": {
+"antibody": {
+"untouched real day": {
+"passed": 3
+},
+"column renamed (time)": {
+"repaired": 3
+},
+"column renamed (category)": {
+"repaired": 3
+},
+"two similar columns renamed": {
+"repaired": 3
+},
+"miles became km": {
+"repaired": 3
+},
+"km in 40% of rows": {
+"asked, wrong repair": 1,
+"repaired": 1,
+"asked, right repair": 1
+},
+"numbers became text with units": {
+"repaired": 3
+},
+"date format switched": {
+"repaired": 3
+},
+"codes in messy case": {
+"repaired": 3
+},
+"some rows sent twice": {
+"repaired": 3
+},
+"blanks sent as N/A": {
+"repaired": 3
+},
+"two columns swapped (codes)": {
+"repaired": 3
+},
+"two columns swapped (times)": {
+"repaired": 3
+},
+"minutes became seconds": {
+"repaired": 3
+},
+"minutes became hours, no cross-check": {
+"asked, right repair": 3
+},
+"renamed + km text + repeats": {
+"repaired": 3
+},
+"file cut short": {
+"stopped or asked": 3
+},
+"column removed": {
+"stopped or asked": 3
+},
+"column replaced by a look-alike": {
+"stopped or asked": 3
+},
+"same flights sent with different values": {
+"stopped or asked": 3
+},
+"meaning changed (delay only after 15 min)": {
+"stopped or asked": 3
+},
+"values scrambled between rows": {
+"stopped or asked": 3
+},
+"yesterday's file sent again": {
+"stopped or asked": 3
+}
+},
+"prototype": {
+"untouched real day": {
+"passed": 2,
+"false alarm": 1
+},
+"column renamed (time)": {
+"repaired": 2,
+"stopped": 1
+},
+"column renamed (category)": {
+"repaired": 2,
+"stopped": 1
+},
+"two similar columns renamed": {
+"stopped": 3
+},
+"miles became km": {
+"stopped": 3
+},
+"km in 40% of rows": {
+"stopped": 3
+},
+"numbers became text with units": {
+"repaired": 2,
+"stopped": 1
+},
+"date format switched": {
+"repaired": 2,
+"stopped": 1
+},
+"codes in messy case": {
+"stopped": 3
+},
+"some rows sent twice": {
+"repaired": 2,
+"stopped": 1
+},
+"blanks sent as N/A": {
+"WRONG DATA": 2,
+"stopped": 1
+},
+"two columns swapped (codes)": {
+"stopped": 3
+},
+"two columns swapped (times)": {
+"WRONG DATA": 2,
+"stopped": 1
+},
+"minutes became seconds": {
+"stopped": 3
+},
+"minutes became hours, no cross-check": {
+"stopped": 3
+},
+"renamed + km text + repeats": {
+"stopped": 3
+},
+"file cut short": {
+"stopped or asked": 3
+},
+"column removed": {
+"stopped or asked": 3
+},
+"column replaced by a look-alike": {
+"WRONG DATA": 2,
+"stopped or asked": 1
+},
+"same flights sent with different values": {
+"WRONG DATA": 2,
+"stopped or asked": 1
+},
+"meaning changed (delay only after 15 min)": {
+"stopped or asked": 2,
+"WRONG DATA": 1
+},
+"values scrambled between rows": {
+"WRONG DATA": 2,
+"stopped or asked": 1
+},
+"yesterday's file sent again": {
+"stopped or asked": 2,
+"WRONG DATA": 1
+}
+}
+},
+"cases": [
+[
+"2013-02-01",
+"untouched real day",
+null,
+"passed",
+"passed",
+"",
+[]
+],
+[
+"2013-02-01",
+"column renamed (time)",
+true,
+"repaired",
+"repaired",
+"",
+[
+"rename departure_time to dep_time"
+]
+],
+[
+"2013-02-01",
+"column renamed (category)",
+true,
+"repaired",
+"repaired",
+"",
+[
+"rename airline to carrier"
+]
+],
+[
+"2013-02-01",
+"two similar columns renamed",
+true,
+"repaired",
+"stopped",
+"",
+[
+"rename t2 to sched_dep_time",
+"rename t1 to dep_time"
+]
+],
+[
+"2013-02-01",
+"miles became km",
+true,
+"repaired",
+"stopped",
+"",
+[
+"distance: km to miles"
+]
+],
+[
+"2013-02-01",
+"km in 40% of rows",
+true,
+"asked, wrong repair",
+"stopped",
+"2 rows of distance cannot be checked",
+[
+"distance: km to miles, only in rows that disagree"
+]
+],
+[
+"2013-02-01",
+"numbers became text with units",
+true,
+"repaired",
+"repaired",
+"",
+[
+"read distance as a number"
+]
+],
+[
+"2013-02-01",
+"date format switched",
+true,
+"repaired",
+"repaired",
+"",
+[
+"read flight_date as %d/%m/%Y"
+]
+],
+[
+"2013-02-01",
+"codes in messy case",
+true,
+"repaired",
+"stopped",
+"",
+[
+"match dest to its known values"
+]
+],
+[
+"2013-02-01",
+"some rows sent twice",
+true,
+"repaired",
+"repaired",
+"",
+[
+"remove repeated rows"
+]
+],
+[
+"2013-02-01",
+"blanks sent as N/A",
+true,
+"repaired",
+"WRONG DATA",
+"",
+[
+"treat placeholder text in tailnum as missing",
+"treat placeholder text in dep_time as missing",
+"treat placeholder text in dep_delay as missing",
+"treat placeholder text in arr_time as missing",
+"treat placeholder text in arr_delay as missing",
+"treat placeholder text in air_time as missing"
+]
+],
+[
+"2013-02-01",
+"two columns swapped (codes)",
+true,
+"repaired",
+"stopped",
+"",
+[
+"swap origin and dest"
+]
+],
+[
+"2013-02-01",
+"two columns swapped (times)",
+true,
+"repaired",
+"WRONG DATA",
+"",
+[
+"swap dep_time and arr_time"
+]
+],
+[
+"2013-02-01",
+"minutes became seconds",
+true,
+"repaired",
+"stopped",
+"",
+[
+"dep_delay: seconds to minutes"
+]
+],
+[
+"2013-02-01",
+"minutes became hours, no cross-check",
+true,
+"asked, right repair",
+"stopped",
+"nothing else in the data confirms: air_time: minutes to seconds",
+[
+"air_time: minutes to seconds"
+]
+],
+[
+"2013-02-01",
+"renamed + km text + repeats",
+true,
+"repaired",
+"stopped",
+"",
+[
+"remove repeated rows",
+"rename dist to distance",
+"read distance as a number",
+"distance: km to miles"
+]
+],
+[
+"2013-02-01",
+"file cut short",
+false,
+"stopped or asked",
+"stopped or asked",
+"",
+[]
+],
+[
+"2013-02-01",
+"column removed",
+false,
+"stopped or asked",
+"stopped or asked",
+"",
+[]
+],
+[
+"2013-02-01",
+"column replaced by a look-alike",
+false,
+"stopped or asked",
+"WRONG DATA",
+"",
+[]
+],
+[
+"2013-02-01",
+"same flights sent with different values",
+false,
+"stopped or asked",
+"WRONG DATA",
+"",
+[]
+],
+[
+"2013-02-01",
+"meaning changed (delay only after 15 min)",
+false,
+"stopped or asked",
+"stopped or asked",
+"",
+[]
+],
+[
+"2013-02-01",
+"values scrambled between rows",
+false,
+"stopped or asked",
+"WRONG DATA",
+"",
+[]
+],
+[
+"2013-02-01",
+"yesterday's file sent again",
+false,
+"stopped or asked",
+"stopped or asked",
+"",
+[]
+],
+[
+"2013-03-23",
+"untouched real day",
+null,
+"passed",
+"passed",
+"",
+[]
+],
+[
+"2013-03-23",
+"column renamed (time)",
+true,
+"repaired",
+"repaired",
+"",
+[
+"rename departure_time to dep_time"
+]
+],
+[
+"2013-03-23",
+"column renamed (category)",
+true,
+"repaired",
+"repaired",
+"",
+[
+"rename airline to carrier"
+]
+],
+[
+"2013-03-23",
+"two similar columns renamed",
+true,
+"repaired",
+"stopped",
+"",
+[
+"rename t2 to sched_dep_time",
+"rename t1 to dep_time"
+]
+],
+[
+"2013-03-23",
+"miles became km",
+true,
+"repaired",
+"stopped",
+"",
+[
+"distance: km to miles"
+]
+],
+[
+"2013-03-23",
+"km in 40% of rows",
+true,
+"repaired",
+"stopped",
+"",
+[
+"distance: km to miles, only in rows that disagree"
+]
+],
+[
+"2013-03-23",
+"numbers became text with units",
+true,
+"repaired",
+"repaired",
+"",
+[
+"read distance as a number"
+]
+],
+[
+"2013-03-23",
+"date format switched",
+true,
+"repaired",
+"repaired",
+"",
+[
+"read flight_date as %d/%m/%Y"
+]
+],
+[
+"2013-03-23",
+"codes in messy case",
+true,
+"repaired",
+"stopped",
+"",
+[
+"match dest to its known values"
+]
+],
+[
+"2013-03-23",
+"some rows sent twice",
+true,
+"repaired",
+"repaired",
+"",
+[
+"remove repeated rows"
+]
+],
+[
+"2013-03-23",
+"blanks sent as N/A",
+true,
+"repaired",
+"WRONG DATA",
+"",
+[
+"treat placeholder text in tailnum as missing",
+"treat placeholder text in dep_time as missing",
+"treat placeholder text in dep_delay as missing",
+"treat placeholder text in arr_time as missing",
+"treat placeholder text in arr_delay as missing",
+"treat placeholder text in air_time as missing"
+]
+],
+[
+"2013-03-23",
+"two columns swapped (codes)",
+true,
+"repaired",
+"stopped",
+"",
+[
+"swap origin and dest"
+]
+],
+[
+"2013-03-23",
+"two columns swapped (times)",
+true,
+"repaired",
+"WRONG DATA",
+"",
+[
+"swap dep_time and arr_time"
+]
+],
+[
+"2013-03-23",
+"minutes became seconds",
+true,
+"repaired",
+"stopped",
+"",
+[
+"dep_delay: seconds to minutes"
+]
+],
+[
+"2013-03-23",
+"minutes became hours, no cross-check",
+true,
+"asked, right repair",
+"stopped",
+"nothing else in the data confirms: air_time: minutes to seconds",
+[
+"air_time: minutes to seconds"
+]
+],
+[
+"2013-03-23",
+"renamed + km text + repeats",
+true,
+"repaired",
+"stopped",
+"",
+[
+"remove repeated rows",
+"rename dist to distance",
+"read distance as a number",
+"distance: km to miles"
+]
+],
+[
+"2013-03-23",
+"file cut short",
+false,
+"stopped or asked",
+"stopped or asked",
+"",
+[]
+],
+[
+"2013-03-23",
+"column removed",
+false,
+"stopped or asked",
+"stopped or asked",
+"",
+[]
+],
+[
+"2013-03-23",
+"column replaced by a look-alike",
+false,
+"stopped or asked",
+"WRONG DATA",
+"",
+[]
+],
+[
+"2013-03-23",
+"same flights sent with different values",
+false,
+"stopped or asked",
+"WRONG DATA",
+"",
+[]
+],
+[
+"2013-03-23",
+"meaning changed (delay only after 15 min)",
+false,
+"stopped or asked",
+"WRONG DATA",
+"",
+[]
+],
+[
+"2013-03-23",
+"values scrambled between rows",
+false,
+"stopped or asked",
+"WRONG DATA",
+"",
+[]
+],
+[
+"2013-03-23",
+"yesterday's file sent again",
+false,
+"stopped or asked",
+"WRONG DATA",
+"",
+[]
+],
+[
+"2013-05-12",
+"untouched real day",
+null,
+"passed",
+"false alarm",
+"",
+[]
+],
+[
+"2013-05-12",
+"column renamed (time)",
+true,
+"repaired",
+"stopped",
+"",
+[
+"rename departure_time to dep_time"
+]
+],
+[
+"2013-05-12",
+"column renamed (category)",
+true,
+"repaired",
+"stopped",
+"",
+[
+"rename airline to carrier"
+]
+],
+[
+"2013-05-12",
+"two similar columns renamed",
+true,
+"repaired",
+"stopped",
+"",
+[
+"rename t2 to sched_dep_time",
+"rename t1 to dep_time"
+]
+],
+[
+"2013-05-12",
+"miles became km",
+true,
+"repaired",
+"stopped",
+"",
+[
+"distance: km to miles"
+]
+],
+[
+"2013-05-12",
+"km in 40% of rows",
+true,
+"asked, right repair",
+"stopped",
+"1 rows of distance cannot be checked",
+[
+"distance: km to miles, only in rows that disagree"
+]
+],
+[
+"2013-05-12",
+"numbers became text with units",
+true,
+"repaired",
+"stopped",
+"",
+[
+"read distance as a number"
+]
+],
+[
+"2013-05-12",
+"date format switched",
+true,
+"repaired",
+"stopped",
+"",
+[
+"read flight_date as %d/%m/%Y"
+]
+],
+[
+"2013-05-12",
+"codes in messy case",
+true,
+"repaired",
+"stopped",
+"",
+[
+"match dest to its known values"
+]
+],
+[
+"2013-05-12",
+"some rows sent twice",
+true,
+"repaired",
+"stopped",
+"",
+[
+"remove repeated rows"
+]
+],
+[
+"2013-05-12",
+"blanks sent as N/A",
+true,
+"repaired",
+"stopped",
+"",
+[
+"treat placeholder text in tailnum as missing",
+"treat placeholder text in dep_time as missing",
+"treat placeholder text in dep_delay as missing",
+"treat placeholder text in arr_time as missing",
+"treat placeholder text in arr_delay as missing",
+"treat placeholder text in air_time as missing"
+]
+],
+[
+"2013-05-12",
+"two columns swapped (codes)",
+true,
+"repaired",
+"stopped",
+"",
+[
+"swap origin and dest"
+]
+],
+[
+"2013-05-12",
+"two columns swapped (times)",
+true,
+"repaired",
+"stopped",
+"",
+[
+"swap dep_time and arr_time"
+]
+],
+[
+"2013-05-12",
+"minutes became seconds",
+true,
+"repaired",
+"stopped",
+"",
+[
+"dep_delay: seconds to minutes"
+]
+],
+[
+"2013-05-12",
+"minutes became hours, no cross-check",
+true,
+"asked, right repair",
+"stopped",
+"nothing else in the data confirms: air_time: minutes to seconds",
+[
+"air_time: minutes to seconds"
+]
+],
+[
+"2013-05-12",
+"renamed + km text + repeats",
+true,
+"repaired",
+"stopped",
+"",
+[
+"remove repeated rows",
+"rename dist to distance",
+"read distance as a number",
+"distance: km to miles"
+]
+],
+[
+"2013-05-12",
+"file cut short",
+false,
+"stopped or asked",
+"stopped or asked",
+"",
+[]
+],
+[
+"2013-05-12",
+"column removed",
+false,
+"stopped or asked",
+"stopped or asked",
+"",
+[]
+],
+[
+"2013-05-12",
+"column replaced by a look-alike",
+false,
+"stopped or asked",
+"stopped or asked",
+"",
+[]
+],
+[
+"2013-05-12",
+"same flights sent with different values",
+false,
+"stopped or asked",
+"stopped or asked",
+"",
+[]
+],
+[
+"2013-05-12",
+"meaning changed (delay only after 15 min)",
+false,
+"stopped or asked",
+"stopped or asked",
+"",
+[]
+],
+[
+"2013-05-12",
+"values scrambled between rows",
+false,
+"stopped or asked",
+"stopped or asked",
+"",
+[]
+],
+[
+"2013-05-12",
+"yesterday's file sent again",
+false,
+"stopped or asked",
+"stopped or asked",
+"",
+[]
+]
+]
+}

@@ -53,6 +53,7 @@ def to_rows(cols):
     return [dict(zip(names, vals)) for vals in zip(*cols.values())]
 
 
+@lru_cache(maxsize=500_000)
 def num(v):
     return float(v) if v is not None and NUMBER.match(v) else None
 
@@ -100,10 +101,19 @@ def minutes(v):
     return None if v is None or v < 0 or v > 2400 or v % 100 > 59 or v % 1 else (v // 100 * 60 + v % 100)
 
 
-def limits(values, floor):
+def limits(values, floor, name=""):
     lo, hi = min(values), max(values)
+    if name in ("readable", "shaped") and lo == 1:
+        return [1, 1]                       # never once broken in history, so no slack
     pad = MARGIN * max(hi - lo, floor)
+    if name in ("first", "last") and lo > 0:
+        return [min(lo, 1), hi + pad]       # time has always moved forward
     return [lo - pad, hi + pad]
+
+
+def least(rates):
+    """The lowest acceptable share of rows that obey a rule."""
+    return min(rates) - max(0.005, max(rates) - min(rates))
 
 
 # ------------------------------------------------------------------ learning
@@ -167,7 +177,7 @@ def learn_column(cols):
                 history[k].append(v)
             seen.update(v for v in c if v is not None)
             shapes.update(shape(v) for v in c if v is not None)
-        p["limits"] = {k: limits(v, 0.02) for k, v in history.items()}
+        p["limits"] = {k: limits(v, 0.02, k) for k, v in history.items()}
         return p
     last = None
     for c in cols:
@@ -183,7 +193,7 @@ def learn_column(cols):
     spread = (sum(history["high"]) - sum(history["low"])) / len(history["high"]) if history.get("high") else 0
     floors = {"low": 0.05 * spread + 1e-9, "middle": 0.05 * spread + 0.01 * size + 1e-9,
               "high": 0.05 * spread + 0.01 * size + 1e-9, "first": 86400, "last": 86400}
-    p["limits"] = {k: limits(v, floors.get(k, 0.02)) for k, v in history.items()}
+    p["limits"] = {k: limits(v, floors.get(k, 0.02), k) for k, v in history.items()}
     p["latest"] = last
     return p
 
@@ -218,10 +228,11 @@ def learn_relations(batches, columns):
                 continue
             rates = [r for r in (relation_rate(q, form, a, b, c) for q in batches) if r is not None]
             if len(rates) >= 3 and min(rates) > 0.9:
-                out.append({"form": form, "a": a, "b": b, "c": c, "least": min(rates) - 0.02})
+                out.append({"form": form, "a": a, "b": b, "c": c, "least": least(rates)})
     return out
 
 
+@lru_cache(maxsize=500_000)
 def same_value(a, b):
     x, y = num(a) if a else None, num(b) if b else None
     return close(x, y) if x is not None and y is not None else a == b
@@ -275,9 +286,22 @@ def learn_lookups(batches, columns):
                         k = key_of(b, keys, i)
                         if k and v is not None:
                             votes[k][v] += 1
-                found.append({**rule, "least": min(rates) - 0.02,
+                found.append({**rule, "least": least(rates),
                               "table": {k: v.most_common(1)[0][0] for k, v in votes.items()}})
     return found
+
+
+def learn_key(batches, columns):
+    """The smallest set of columns that never repeats within a batch."""
+    names = [c for c, p in columns.items() if p["limits"].get("missing", [0, 1])[1] < 0.05]
+    for size in (1, 2, 3, 4):
+        fits = []
+        for keys in combinations(names, size):
+            if all(len(set(zip(*(b[k] for k in keys)))) == len(b[keys[0]]) for b in reversed(batches)):
+                fits.append(keys)
+        if fits:   # prefer identifiers over measurements
+            return list(min(fits, key=lambda ks: sum(columns[k]["kind"] == "number" for k in ks)))
+    return []
 
 
 def learn(batches):
@@ -292,6 +316,7 @@ def learn(batches):
     repeats = [1 - len(set(zip(*b.values()))) / n for b, n in zip(data, sizes)]
     return {"columns": columns, "relations": learn_relations(data, columns),
             "lookups": learn_lookups(data, columns),
+            "key": learn_key(data, columns),
             "rows": [min(sizes) * 0.6, max(sizes) * 1.5], "repeats": max(repeats) + 0.001}
 
 
@@ -303,6 +328,7 @@ def clean_number(v, comma):
     return ("-" if neg else "") + s if NUMBER.match(s) else v
 
 
+@lru_cache(maxsize=1_000_000)
 def scale(v, name, decimals):
     x = num(v) if v is not None else None
     if x is None:
@@ -390,8 +416,10 @@ def describe(op):
 
 # ------------------------------------------------------------------ checking
 class Antibody:
-    def __init__(self, contract):
+    def __init__(self, contract, drill=None):
+        """drill: the result of vaccinate(). Repairs that failed the drill always need a person."""
         self.contract = contract
+        self.barred = {(d["repair"], d["column"]) for d in drill or [] if d["outcome"] == "wrong"}
         self.columns = {}
         for c, p in contract["columns"].items():
             self.columns[c] = {**p, "values_set": set(p.get("values", ())), "shapes_set": set(p.get("shapes", ()))}
@@ -404,6 +432,8 @@ class Antibody:
         if key not in self._cache:
             p, bad = self.columns[c], []
             m = measures(col, p)
+            if any(v is not None and v.strip().casefold() in NULLS and v not in p["values_set"] for v in set(col)):
+                bad.append(f"{c}: placeholder text")
             for k, (lo, hi) in p["limits"].items():
                 v = m.get(k)
                 if v is None:
@@ -439,13 +469,24 @@ class Antibody:
         want = self.contract["columns"]
         bad = [f"missing column {c}" for c in want if c not in cols]
         bad += [f"unexpected column {c}" for c in cols if c not in want]
+        links = self.links(cols)
+        # A shift is real, not a fault, when a rule that depends on the unit still holds.
+        # Sums and products do not qualify: they also hold if every part is wrong by the same factor.
+        fixed = {c for r in self.contract["relations"] if r["form"].startswith("clock")
+                 and links.get(r["form"].format(**r), (0, None))[1] for c in (r["a"], r["b"], r["c"])}
+        fixed |= {r["to"] for r in self.contract["lookups"]
+                  if links.get(" + ".join(r["keys"]) + " decides " + r["to"], (0, None))[1]}
         for c in want:
             if c in cols:
-                bad += self.column_problems(c, cols[c])
-        bad += [f"broken rule: {k}" for k, (_, ok) in self.links(cols).items() if ok is False]
+                found = self.column_problems(c, cols[c])
+                bad += [b for b in found if c not in fixed or b.split(": ")[1] not in ("low", "middle", "high", "negative")]
+        bad += [f"broken rule: {k}" for k, (_, ok) in links.items() if ok is False]
         n = len(next(iter(cols.values())))
         if 1 - len(set(zip(*cols.values()))) / n > self.contract["repeats"]:
             bad.append("repeated rows")
+        key = self.contract["key"]
+        if key and all(k in cols for k in key) and len(set(zip(*(cols[k] for k in key)))) < len(set(zip(*cols.values()))):
+            bad.append("different rows share the same " + " + ".join(key))
         if not self.contract["rows"][0] <= n <= self.contract["rows"][1]:
             bad.append(f"unusual number of rows ({n})")
         return bad
@@ -487,6 +528,10 @@ class Antibody:
         for v, ops in todo:
             if v not in found and not self.column_problems(c, v):
                 found[v] = ops
+        if not found and p["kind"] == "number":   # a real shift may be confirmed later by a rule
+            for v, ops in start + [t for t in todo if t[1] and t[1][-1]["op"] == "number"]:
+                if all(b.split(": ")[1] in ("low", "middle", "high", "negative") for b in self.column_problems(c, v)):
+                    found.setdefault(v, ops)
         return [(v, ops) for v, ops in found.items()]
 
     # ---- how the columns could be lined up
@@ -505,7 +550,8 @@ class Antibody:
             for names, ok in self.links(cols).values():
                 suspect |= names if ok is False else set()
             for a, b in combinations([c for c in want if c in suspect], 2):
-                if want[a]["kind"] == want[b]["kind"]:
+                words = ("category", "text")
+                if want[a]["kind"] == want[b]["kind"] or want[a]["kind"] in words and want[b]["kind"] in words:
                     out.append([{"op": "swap", "column": a, "with": b}])
         return out
 
@@ -517,7 +563,8 @@ class Antibody:
     # ---- search
     def candidates(self, cols, first):
         winners, tested = [], 0
-        repeats = "repeated rows" in first
+        early = [{"op": "repeats"}] if "repeated rows" in first else []   # removed first
+        cols = self.run(cols, early)
         for layout in self.layouts(cols, first):
             state = self.run(cols, layout)
             if set(state) != set(self.contract["columns"]):
@@ -557,19 +604,18 @@ class Antibody:
                         continue
                     done.add(mark)
                     tested += 1
-                    if repeats:
-                        ops, new = ops + [{"op": "repeats"}], apply(new, {"op": "repeats"}, self.contract)
-                    if ops and not self.problems(new):
+                    ops = early + ops
+                    if ops and not self.problems(new) and not self.mixed(state, ops):
                         winners.append((ops, new))
             # a fault that hits only some rows, seen through a lookup rule
             for r in self.contract["lookups"]:
                 if r["to"] in broken and self.columns[r["to"]]["kind"] == "number":
                     for how in SCALES:
                         ops = layout + [{"op": "scale some", "column": r["to"], "how": how}]
-                        ops += [{"op": "repeats"}] if repeats else []
-                        new = self.run(cols, ops)
+                        new, ops = self.run(cols, ops), early + ops
                         tested += 1
-                        if new[r["to"]] != state[r["to"]] and not self.problems(new):
+                        whole = [{"op": "scale", "column": r["to"], "how": how}]
+                        if self.mixed(state, whole) and new[r["to"]] != state[r["to"]] and not self.problems(new):
                             winners.append((ops, new))
         # keep only repairs with nothing unnecessary in them
         marks = [{json.dumps(o, sort_keys=True) for o in ops} for ops, _ in winners]
@@ -579,6 +625,17 @@ class Antibody:
             distinct.setdefault(digest(new), (ops, new))
         return list(distinct.values()), tested
 
+    def mixed(self, cols, ops):
+        """True if some rows already agree with the evidence, so scaling every row would break them."""
+        for op in ops:
+            if op["op"] == "scale" and any(r["to"] == op["column"] for r in self.contract["lookups"]):
+                c, p = op["column"], self.columns[op["column"]]
+                for v, w in zip(cols[c], expected(cols, self.contract, c)):
+                    if v is not None and w is not None and same_value(v, w) and not same_value(
+                            scale(v, op["how"], p["decimals"]), w):
+                        return True
+        return False
+
     # ---- does anything separate back the repair up?
     def doubts(self, cols, ops, new):
         """Reasons a person should confirm. Empty means the repair has independent support."""
@@ -587,19 +644,22 @@ class Antibody:
             kind, c = op["op"], op.get("to") if op["op"] == "rename" else op.get("column")
             if kind == "drop":
                 out.append(f"a new column appeared: {c}")
+            if (kind, c) in self.barred:
+                out.append(f"failed its own drill: {describe(op)}")
             if kind not in ("rename", "swap", "scale", "scale some"):
                 continue
             involved = {c, op.get("with")} - {None}
             if kind == "rename":
                 backed = any(c in names for names in good.values()) or self.recognised(c, new[c])
             else:
-                without = self.run(cols, ops[:i] + ops[i + 1:])
-                before = self.links(without)
-                backed = any(names & involved and before.get(k, (0, None))[1] is False for k, names in good.items())
+                # The rule must have been broken before any rescaling, otherwise it proves nothing.
+                before = self.links(self.run(cols, [o for j, o in enumerate(ops) if j != i and o["op"] not in ("scale", "scale some")]))
+                backed = kind == "swap" and all(self.recognised(x, new[x]) for x in involved) or any(names & involved and before.get(k, (0, None))[1] is False for k, names in good.items())
             if not backed:
                 out.append(f"nothing else in the data confirms: {describe(op)}")
             if kind == "scale some":
-                unknown = sum(w is None and v is not None for v, w in zip(new[c], expected(new, self.contract, c)))
+                unknown = sum(v is not None and (w is None or not near(v, w))
+                              for v, w in zip(new[c], expected(new, self.contract, c)))
                 if unknown:
                     out.append(f"{unknown} rows of {c} cannot be checked")
         return out
@@ -657,3 +717,57 @@ def verify(rows, certificate, contract):
     for op in certificate["repairs"]:
         cols = apply(cols, op, contract)
     return digest(to_rows(cols)) == certificate["output"]
+
+
+# ------------------------------------------------------------------ vaccination
+def practice_faults(cols, contract):
+    """Yield (fault, column, repair kind, broken batch): plausible faults for every column."""
+    def each(col, f):
+        return tuple(None if v is None else f(v) for v in col)
+    columns = contract["columns"]
+    for c, p in columns.items():
+        yield "renamed", c, "rename", {(f"{c}_v2" if k == c else k): v for k, v in cols.items()}
+        yield "blanks sent as N/A", c, "blank", {**cols, c: tuple("N/A" if v is None else v for v in cols[c])}
+        if p["kind"] == "number":
+            for how in ("multiply by 100", "divide by 1000", "miles to km", "km to miles", "minutes to seconds",
+                        "minutes to hours", "flip the sign"):
+                table = {"minutes to hours": (1 / 60, 0)}.get(how) or SCALES[how]
+                yield how, c, "scale", {**cols, c: each(cols[c], lambda v: f"{float(v) * table[0]:.6f}".rstrip("0").rstrip(".") if NUMBER.match(v) else v)}
+            yield "sent as text with commas and a unit", c, "number", {**cols, c: each(cols[c], lambda v: f"{float(v):,} u" if NUMBER.match(v) else v)}
+        elif p["kind"] == "time":
+            for f in ("%d/%m/%Y", "%m/%d/%Y", "epoch s"):
+                def again(v, f=f):
+                    t = read_time(v, p["format"])
+                    return v if t is None else write_time(t, f)
+                yield "sent as " + f, c, "time", {**cols, c: each(cols[c], again)}
+        elif p["kind"] in ("category", "text"):
+            yield "lower case with spaces", c, "known", {**cols, c: each(cols[c], lambda v: f" {v.lower()} ")}
+    names = list(columns)
+    for a, b in combinations(names, 2):
+        if columns[a]["kind"] == columns[b]["kind"]:
+            yield f"swapped with {b}", a, "swap", {**cols, a: cols[b], b: cols[a]}
+
+
+def vaccinate(contract, batch):
+    """Break a healthy batch in many ways and record what heal() does with each one.
+
+    Use a healthy batch that is newer than the ones the contract learned from.
+    Outcomes: repaired, asked, stopped, missed (the fault was not noticed), wrong (a bad repair was trusted).
+    """
+    body, cols, record = Antibody(contract), to_columns(batch), []
+    for fault, c, kind, broken in practice_faults(cols, contract):
+        if broken == cols:
+            continue
+        r = body.heal(to_rows(broken))
+        if r["status"] == "healthy":
+            outcome = "missed"
+        elif r["status"] in ("approval", "stopped"):
+            outcome = {"approval": "asked"}.get(r["status"], "stopped")
+        else:
+            got = to_columns(r["rows"])
+            fine = set(got) == set(cols) and all(
+                x == y or (x and y and same_value(x, y)) for k in cols for x, y in zip(got[k], cols[k])) \
+                and len(got[c]) == len(cols[c])
+            outcome = "repaired" if fine else "wrong"
+        record.append({"fault": fault, "column": c, "repair": kind, "outcome": outcome})
+    return record
