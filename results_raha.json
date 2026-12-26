@@ -1,7 +1,7 @@
 {
  "beers": {
   "clean batches": 8,
-  "clean batches passed": 6,
+  "clean batches passed": 7,
   "dirty batches": 8,
   "wrong cells": 1745,
   "dirty batch: stopped": 8,
