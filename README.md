@@ -18,7 +18,7 @@ The dashboard breaks or, worse, shows wrong numbers that nobody notices. Checks 
 
 ## Try it in two minutes
 
-You need Python 3.10 or newer. The example uses real flight data.
+You need Python 3.10 or newer. It is tested on Windows and Linux. The example uses real flight data.
 
 ```
 git clone https://github.com/ganesh-umarane/antibody-data
