@@ -1,0 +1,47 @@
+{
+ "beers": {
+  "clean batches": 8,
+  "clean batches passed": 6,
+  "dirty batches": 8,
+  "wrong cells": 1745,
+  "dirty batch: stopped": 8,
+  "faulty columns": 40,
+  "faulty columns noticed": 40
+ },
+ "hospital": {
+  "clean batches": 8,
+  "clean batches passed": 6,
+  "dirty batches": 8,
+  "wrong cells": 213,
+  "dirty batch: stopped": 8,
+  "faulty columns": 110,
+  "faulty columns noticed": 74
+ },
+ "flights": {
+  "clean batches": 8,
+  "clean batches passed": 2,
+  "dirty batches": 8,
+  "wrong cells": 1969,
+  "dirty batch: stopped": 8,
+  "faulty columns": 32,
+  "faulty columns noticed": 32
+ },
+ "rayyan": {
+  "clean batches": 8,
+  "clean batches passed": 5,
+  "dirty batches": 8,
+  "wrong cells": 371,
+  "dirty batch: stopped": 8,
+  "faulty columns": 43,
+  "faulty columns noticed": 15
+ },
+ "movies_1": {
+  "clean batches": 8,
+  "clean batches passed": 8,
+  "dirty batches": 8,
+  "wrong cells": 3048,
+  "dirty batch: stopped": 8,
+  "faulty columns": 84,
+  "faulty columns noticed": 52
+ }
+}
