@@ -32,8 +32,8 @@ SCALES = {  # name: (multiply by, then add)
     "km to miles": (1 / 1.609344, 0), "miles to km": (1.609344, 0),
     "kg to lb": (2.2046226, 0), "lb to kg": (1 / 2.2046226, 0),
     "metres to feet": (1 / 0.3048, 0), "feet to metres": (0.3048, 0),
-    "seconds to minutes": (1 / 60, 0), "minutes to seconds": (60, 0),
-    "hours to days": (1 / 24, 0), "days to hours": (24, 0),
+    "divide by 60": (1 / 60, 0), "multiply by 60": (60, 0),
+    "divide by 24": (1 / 24, 0), "multiply by 24": (24, 0),
     "Celsius to Fahrenheit": (1.8, 32), "Fahrenheit to Celsius": (5 / 9, -160 / 9),
     "flip the sign": (-1, 0)}
 
@@ -734,9 +734,9 @@ def practice_faults(cols, contract):
         yield "renamed", c, "rename", {(f"{c}_v2" if k == c else k): v for k, v in cols.items()}
         yield "blanks sent as N/A", c, "blank", {**cols, c: tuple("N/A" if v is None else v for v in cols[c])}
         if p["kind"] == "number":
-            for how in ("multiply by 100", "divide by 1000", "miles to km", "km to miles", "minutes to seconds",
-                        "minutes to hours", "flip the sign"):
-                table = {"minutes to hours": (1 / 60, 0)}.get(how) or SCALES[how]
+            for how in ("multiply by 100", "divide by 1000", "miles to km", "km to miles", "multiply by 60",
+                        "divided by 60", "flip the sign"):
+                table = {"divided by 60": (1 / 60, 0)}.get(how) or SCALES[how]
                 yield how, c, "scale", {**cols, c: each(cols[c], lambda v: f"{float(v) * table[0]:.6f}".rstrip("0").rstrip(".") if NUMBER.match(v) else v)}
             yield "quietly 3% lower", c, "none", {**cols, c: each(cols[c], lambda v: f"{float(v) * 0.97:.{p['decimals']}f}" if NUMBER.match(v) else v)}
             yield "sent as text with commas and a unit", c, "number", {**cols, c: each(cols[c], lambda v: f"{float(v):,} u" if NUMBER.match(v) else v)}
