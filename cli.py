@@ -38,8 +38,12 @@ def main(args):
             print("Please provide at least 6 healthy CSV files.")
             return 2
         batches = [read(f) for f in files]
-        drill = vaccinate(learn(batches[:-1]), batches[-1])
-        contract = learn(batches)
+        try:
+            drill = vaccinate(learn(batches[:-1]), batches[-1])
+            contract = learn(batches)
+        except ValueError as e:
+            print(f"Cannot learn from these files: {e}")
+            return 2
         STORE.write_text(json.dumps({"contract": contract, "drill": drill, "approved": []}), encoding="utf-8")
         print("Rules it discovered:")
         for r in contract["relations"]:

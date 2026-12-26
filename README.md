@@ -1,19 +1,80 @@
-# Antibody 2
+# Antibody
 
-Repairs a broken data feed, but only when separate evidence in the data supports the repair. Otherwise it asks a person or stops.
+[![tests](https://github.com/ganesh-umarane/antibody-data/actions/workflows/tests.yml/badge.svg)](https://github.com/ganesh-umarane/antibody-data/actions/workflows/tests.yml)
 
-A daily file arrives with a renamed column, kilometres instead of miles, or a new date format. Checks can stop it, but someone still has to work out what happened. Antibody works out possible repairs, tests them on copies, and decides which are safe.
+**Repairs broken data files automatically, but only when the data itself proves the repair is right. Otherwise it asks a person or stops.**
 
-## Try it
+Pure Python. Nothing to install. No AI model, and your data never leaves your computer.
 
-Needs Python 3.10 or newer. Nothing to install.
+## The problem
+
+Every morning a file arrives from a supplier, a shop or another team, and a dashboard reads it. One day the file changes without warning:
+
+- the column `amount` is now called `total_amt`
+- prices arrive in cents instead of dollars, or distances in km instead of miles
+- dates change from `2026-12-26` to `26/12/2026`
+
+The dashboard breaks or, worse, shows wrong numbers that nobody notices. Checks can stop the file, but someone still has to work out what happened. Antibody does that part.
+
+## Try it in two minutes
+
+You need Python 3.10 or newer. The example uses real flight data.
 
 ```
-python cli.py learn my_history_folder     # at least 6 healthy CSV files, oldest first by name
-python cli.py heal new.csv                # check a new file, repair it if that is safe
-python cli.py approve new.csv             # accept a repair that was waiting for you
-python cli.py verify new.csv new.repaired.csv
-python tests/test_antibody.py
+git clone https://github.com/ganesh-umarane/antibody-data
+cd antibody-data
+python example.py
+python cli.py learn example/history
+python cli.py heal example/broken.csv
+```
+
+On Windows, use `py` if `python` is not found. Learning takes about a minute.
+
+`broken.csv` has a renamed column, miles turned into text in km, and repeated rows:
+
+```
+REPAIRED
+  repair: remove repeated rows
+  repair: rename dist to distance
+  repair: read distance as a number
+  repair: distance: km to miles
+```
+
+Now try one that it should not repair by itself, and one that it should refuse:
+
+```
+python cli.py heal example/unsure.csv       # APPROVAL: nothing else in the data confirms the repair
+python cli.py heal example/lookalike.csv    # STOPPED: a similar column took the place of the real one
+```
+
+## Use it on your own files
+
+Put at least 6 healthy CSV files with the same columns in a folder, named so that they sort from oldest to newest. More history is better: the tests used 28 files.
+
+```
+python cli.py learn my_history_folder
+python cli.py heal new.csv                         # check a new file, repair it if that is safe
+python cli.py approve new.csv                      # accept a repair that was waiting for you
+python cli.py verify new.csv new.repaired.csv      # prove how the output was made
+```
+
+Your original file is never changed. Repairs go to `new.repaired.csv`.
+
+`learn` writes `contract.json`. **It contains values from your data, so do not publish it.**
+
+Or from Python:
+
+```python
+from antibody import Antibody, learn, vaccinate
+
+contract = learn(history[:-1])                    # a list of batches, each a list of dicts
+drill = vaccinate(contract, history[-1])          # break healthy data on purpose, see what happens
+result = Antibody(contract, drill).heal(new_rows)
+
+if result["status"] in ("healthy", "repaired"):
+    load(result["rows"])
+else:
+    alert(result["reasons"], result["repairs"])
 ```
 
 | Status | Meaning | Load it? |
@@ -23,7 +84,24 @@ python tests/test_antibody.py
 | `approval` | One repair fits, but only a person can confirm it | Not yet |
 | `stopped` | No repair fits, or several do | No |
 
+## What it can repair
+
+Renamed columns, swapped columns, changed units (money, distance, weight, time, temperature), numbers sent as text, changed date formats, messy case and spaces, lost leading zeros, repeated rows, blanks sent as `N/A`, and several of these at once.
+
 ## How it works
+
+```mermaid
+flowchart LR
+  A[Healthy past files] --> B[Learn rules]
+  B --> C[Self-drill:<br/>break healthy data]
+  C --> D{New file}
+  D -->|passes| E[healthy]
+  D -->|fails| F[Try every repair<br/>on copies]
+  F -->|none or several fit| G[stopped]
+  F -->|one fits| H{Separate<br/>evidence?}
+  H -->|yes| I[repaired<br/>+ certificate]
+  H -->|no| J[approval]
+```
 
 1. **It learns rules from past files.** From real flight data it found, without being told, that `origin + dest` decides `distance` and that scheduled time + delay = actual time.
 2. **It looks for every repair that fits**, not just the first. If two fit, it stops.
@@ -31,11 +109,9 @@ python tests/test_antibody.py
 4. **It vaccinates itself.** After learning, it breaks its own healthy data in many ways and records what it repairs, asks about, stops or misses. A repair that goes wrong in this drill can never run without a person. Faults it misses are listed as blind spots.
 5. **Every repair can be replayed.** A certificate stores fingerprints of the input, output and rules. It detects changes, but it is not a digital signature.
 
-It uses no AI model and sends no data anywhere.
-
 ## Results
 
-Full tables are in `report.html`. The plan, `PLAN.md`, was written before the engine.
+Full tables are in `report.html` (download it and open it in a browser). The plan, [PLAN.md](PLAN.md), was written before the engine, and [STEPS.md](STEPS.md) tells the whole story, including what went wrong.
 
 | Test | Result |
 |---|---|
@@ -67,8 +143,30 @@ Self-healing data pipelines are an active field, and this project does not claim
 
 What is different here is the combination: rules learned from history, a strict test for independent evidence, and a self-drill that decides which repairs may run alone. A short search found no project with the same combination. That is not proof that none exists.
 
+## Files
+
+| File | What it is |
+|---|---|
+| `antibody.py` | The engine. The only file you need in your own project. |
+| `cli.py` | The command-line tool |
+| `example.py` | Makes the example files |
+| `faults.py`, `evaluate.py`, `outside.py`, `report.py` | The tests on real data. `outside.py` also needs `pandas` and `duckdb`. |
+| `results_*.json` | Raw results behind every number above |
+
+## Help improve it
+
+Found a file it handled badly? Please [open an issue](https://github.com/ganesh-umarane/antibody-data/issues) that says what changed in the file and what Antibody did. Do not post private data. A few made-up rows are enough.
+
+If it saved you some time, a star helps other people find it.
+
 ## Credits
+
+- Built by [Ganesh Umarane](https://github.com/ganesh-umarane) with Claude, an AI assistant, which wrote the code and ran the tests.
 
 - All code here was written for this project. No code from other projects is included.
 - `data/flights.csv.gz` is derived from the `nycflights13` package (CC0), which is based on US Bureau of Transportation Statistics records.
 - [PipeMend](https://github.com/akshaysharma1088/pipemend) (Akshay Sharma, MIT) and [Raha](https://github.com/BigDaMa/raha) (Apache 2.0) were used only for testing and are not included.
+
+## Licence
+
+[MIT](LICENSE). Free to use, change and share, including at work.
