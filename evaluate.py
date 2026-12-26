@@ -1,4 +1,10 @@
-"""python evaluate.py dev|test|fresh [every]  -> judge both versions on real days with injected faults."""
+"""Judge both versions on real days with injected faults.
+
+python evaluate.py dev 19     Feb-Jun, used while building
+python evaluate.py test 4     Aug-Dec, held out
+python evaluate.py fresh 8    other Aug-Dec days, for the final version
+python evaluate.py quiet      every untouched Aug-Dec day: how many false alarms?
+"""
 import json
 import random
 import sys
@@ -77,9 +83,21 @@ def one_day(i):
     return out
 
 
+def quiet_day(i):
+    body = antibody.Antibody(antibody.learn([DAYS[n] for n in NAMES[i - 28:i]]))
+    r = body.heal(DAYS[NAMES[i]])
+    return NAMES[i], r["status"], r["reasons"]
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "quiet":
+        with Pool(2) as pool:
+            out = pool.map(quiet_day, range(212, 365), chunksize=4)
+        print(Counter(s for _, s, _ in out), *[x for x in out if x[1] != "healthy"], sep="\n")
+        json.dump(out, open("results_quiet.json", "w"), indent=0)
+        sys.exit()
     part, every = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 1
-    span = range(31, 181, every) if part == "dev" else range(212 + (every // 2 if part == "fresh" else 0), 365, every)
+    span = range(31, 181, every) if part == "dev" else range(214 if part == "fresh" else 212, 365, every)
     with Pool(2) as pool:
         results = [x for d in pool.imap(one_day, span) for x in d]
     table = {"antibody": defaultdict(Counter), "prototype": defaultdict(Counter)}

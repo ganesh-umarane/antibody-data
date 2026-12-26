@@ -318,7 +318,7 @@ def learn(batches):
     return {"columns": columns, "relations": learn_relations(data, columns),
             "lookups": learn_lookups(data, columns),
             "key": learn_key(data, columns),
-            "rows": [min(sizes) * 0.6, max(sizes) * 1.5], "repeats": max(repeats) + 0.001}
+            "rows": [min(sizes) * 0.8, max(sizes) * 1.25], "repeats": max(repeats) + 0.001}
 
 
 # ------------------------------------------------------------------ repairs
