@@ -90,18 +90,7 @@ Renamed columns, swapped columns, changed units (money, distance, weight, time, 
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A[Healthy past files] --> B[Learn rules]
-  B --> C[Self-drill:<br/>break healthy data]
-  C --> D{New file}
-  D -->|passes| E[healthy]
-  D -->|fails| F[Try every repair<br/>on copies]
-  F -->|none or several fit| G[stopped]
-  F -->|one fits| H{Separate<br/>evidence?}
-  H -->|yes| I[repaired<br/>+ certificate]
-  H -->|no| J[approval]
-```
+![Healthy past files teach it rules, and a self-drill tests its repairs. A new file is then healthy, repaired, sent for approval, or stopped.](docs/how-it-works.svg)
 
 1. **It learns rules from past files.** From real flight data it found, without being told, that `origin + dest` decides `distance` and that scheduled time + delay = actual time.
 2. **It looks for every repair that fits**, not just the first. If two fit, it stops.
